@@ -32,6 +32,20 @@
 * 添加platform/cpp.cpp作为C++的最小运行时环境
 * 添加platform/setjmp/目录和支持的体系结构
 
+## Navy-specific compatibility headers
+
+Navy applications are linked against this libc and `libos`; they should not
+fall through to the target Linux sysroot for optional POSIX-style headers.  The
+RISC-V64 soft-float target uses `-mabi=lp64`, and many host sysroot
+installations do not provide matching glibc stubs for that ABI.
+
+When an application only needs a header for a compatibility path, provide a
+small Navy-local header in `include/` instead of relying on the compiler's host
+target headers.  For example, `include/syslog.h` defines the usual syslog
+priorities, facilities, masks, and no-op inline logging functions.  Navy has no
+syslog daemon, so those functions deliberately discard messages while keeping
+portable source code buildable.
+
 ## 与操作系统的接口
 
 libc会使用系统调用实现自身无法完成的功能。系统调用在libos中定义：
