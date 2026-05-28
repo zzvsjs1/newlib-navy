@@ -89,6 +89,30 @@ double fabs(double x)
   return sm_asdouble(sm_asuint64(x) & SM_ABS_MASK);
 }
 
+typedef union {
+  float f;
+  uint32_t u;
+} sm_f32_bits;
+
+static float sm_asfloat(uint32_t u)
+{
+  sm_f32_bits v;
+  v.u = u;
+  return v.f;
+}
+
+double nan(const char *tagp)
+{
+  (void)tagp;
+  return sm_nan();
+}
+
+float nanf(const char *tagp)
+{
+  (void)tagp;
+  return sm_asfloat(UINT32_C(0x7fc00000));
+}
+
 /* ------------------------------------------------------------------------- */
 /* floor / ceil / round                                                      */
 /* ------------------------------------------------------------------------- */
