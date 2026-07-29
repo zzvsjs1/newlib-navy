@@ -4,6 +4,21 @@
 #include <machine/ieeefp.h>  /* floating point macros */
 #include <sys/features.h>	/* POSIX defs */
 
+/*
+ * Navy selects the active newlib reentrancy record through __getreent().
+ * libos preserves the historical global record until its MT runtime is
+ * explicitly enabled, so this is compatible with existing single-threaded
+ * applications as well as the new threaded target.
+ */
+#if defined(__NAVY__)
+#ifndef __DYNAMIC_REENT__
+#define __DYNAMIC_REENT__
+#endif
+#ifndef _REENT_GLOBAL_STDIO_STREAMS
+#define _REENT_GLOBAL_STDIO_STREAMS
+#endif
+#endif
+
 #ifdef __aarch64__
 #define MALLOC_ALIGNMENT 16
 #endif

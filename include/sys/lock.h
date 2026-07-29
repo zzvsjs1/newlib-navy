@@ -6,7 +6,48 @@
 #include <newlib.h>
 #include <_ansi.h>
 
-#if !defined(_RETARGETABLE_LOCKING)
+#if defined(__NAVY__)
+
+/*
+ * Navy mutex identity is the stable address of the newlib lock object.  The
+ * integer stored there remains deliberately opaque: initialisation and close
+ * do not need kernel operations, and libos makes acquire/release no-ops until
+ * a threading library explicitly activates the MT runtime.
+ */
+#include <stdbool.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern int nanos_lock_acquire(const void *key, bool recursive, bool try_only);
+extern int nanos_lock_release(const void *key);
+
+#ifdef __cplusplus
+}
+#endif
+
+typedef int _LOCK_T;
+typedef int _LOCK_RECURSIVE_T;
+
+#define __LOCK_INIT(class,lock) class int lock = 0;
+#define __LOCK_INIT_RECURSIVE(class,lock) class int lock = 0;
+#define __lock_init(lock) ((void) 0)
+#define __lock_init_recursive(lock) ((void) 0)
+#define __lock_close(lock) ((void) 0)
+#define __lock_close_recursive(lock) ((void) 0)
+#define __lock_acquire(lock) \
+  ((void)nanos_lock_acquire(&(lock), false, false))
+#define __lock_acquire_recursive(lock) \
+  ((void)nanos_lock_acquire(&(lock), true, false))
+#define __lock_try_acquire(lock) \
+  (nanos_lock_acquire(&(lock), false, true) == 0)
+#define __lock_try_acquire_recursive(lock) \
+  (nanos_lock_acquire(&(lock), true, true) == 0)
+#define __lock_release(lock) ((void)nanos_lock_release(&(lock)))
+#define __lock_release_recursive(lock) ((void)nanos_lock_release(&(lock)))
+
+#elif !defined(_RETARGETABLE_LOCKING)
 
 typedef int _LOCK_T;
 typedef int _LOCK_RECURSIVE_T;
