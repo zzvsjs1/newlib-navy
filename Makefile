@@ -1,5 +1,10 @@
-NAME = libc
-CFLAGS = -DNO_FLOATING_POINT -DHAVE_INITFINI_ARRAY
-CFLAGS += -U_FORTIFY_SOURCE  # fix compile error on ubuntu
-SRCS = $(shell find src/ -name "*.c" -o -name "*.S" -o -name "*.cpp")
-include $(NAVY_HOME)/Makefile
+# The Navy build selects a single ABI for Newlib, libm and libgcc.
+NAVY_HOME ?= $(abspath ../..)
+.PHONY: archive clean
+archive:
+	@bash "$(NAVY_HOME)/scripts/runtime/build.sh" "$(ISA)"
+	@mkdir -p build
+	@cp "$(NAVY_HOME)/runtime/build/$(ISA)/sysroot/riscv64-unknown-elf/lib/libc.a" "build/libc-$(ISA).a"
+
+clean:
+	rm -rf build
